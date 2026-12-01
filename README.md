@@ -2,14 +2,44 @@
 
 Take-home assignment implementation. Five-column task table, CRUD, PDF upload/view/download, completion and deadline-based progress. No authentication (not requested).
 
+## Live deployment
+
+| Service | URL |
+|---|---|
+| Frontend (Vercel) | https://mern-task-manager-chi.vercel.app/ |
+| Backend (Render) | https://mern-task-manager-api-mfk5.onrender.com/api |
+| Health endpoint | https://mern-task-manager-api-mfk5.onrender.com/api/health |
+| Task API | https://mern-task-manager-api-mfk5.onrender.com/api/tasks |
+| Source code | https://github.com/avtar18113/mern-task-manager |
+
+The frontend is deployed on Vercel, the Express API on Render, and the database is hosted on MongoDB Atlas. The repository uses npm workspaces to manage both applications.
+
+## Features
+
+- Responsive five-column task table using React and Material UI.
+- Add, edit, delete and mark tasks as done.
+- Optional PDF attachment with inline viewing and download.
+- Deadline-based progress: In Progress, Achieved and Failed.
+- Server-side validation and centralized API error handling.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A[React + MUI / Vercel] -->|REST API| B[Express / Render]
+    B -->|Mongoose| C[(MongoDB Atlas)]
+```
+
 ## Setup (Windows PowerShell)
 
-Prerequisites: Node.js 22, npm and a running MongoDB Community Server or MongoDB Atlas connection.
+Prerequisites: Node.js 22 or 24, npm and a running MongoDB Community Server or MongoDB Atlas connection. Local deployment was reported working with Node.js 24.15.0.
 
 From the project root:
 
 ```powershell
-npm install
+git clone https://github.com/avtar18113/mern-task-manager.git
+cd mern-task-manager
+npm ci
 Copy-Item backend/.env.example backend/.env
 ```
 
@@ -23,10 +53,33 @@ Open http://localhost:5173. Backend: http://localhost:5000/api/health. Vite prox
 
 Optional: `npm run seed` inserts the assignment's historical Study TypeScript sample (currently Failed). `npm test` runs dependency-free unit tests. `npm run build` creates frontend/dist. For deployment serve the built frontend with a reverse proxy for `/api`, or set `VITE_API_URL` before building and configure `CLIENT_ORIGIN` on the backend. Do not expose this unauthenticated demo to public untrusted traffic.
 
+## Environment configuration
+
+Create `backend/.env` from the example and configure:
+
+```env
+PORT=5000
+MONGODB_URI=mongodb://127.0.0.1:27017/task_manager
+CLIENT_ORIGIN=http://localhost:5173
+```
+
+For Atlas, substitute your own database connection string. Never commit credentials. The backend workspace uses a DNS preload to work around the local Windows SRV resolution issue. If external DNS is blocked on your network, adjust the preload or use the Atlas-provided standard connection string.
+
+Production configuration:
+
+| Platform | Variable | Value |
+|---|---|---|
+| Render | MONGODB_URI | Private Atlas connection string |
+| Render | CLIENT_ORIGIN | https://mern-task-manager-chi.vercel.app |
+| Vercel | VITE_API_URL | https://mern-task-manager-api-mfk5.onrender.com/api |
+
+Render supplies the PORT variable. The frontend uses the configured API URL at build time. The API is an unauthenticated assignment demo; use only non-sensitive test data and PDFs. CORS is not access control.
+
 ## API
 
 | Method | Endpoint | Purpose |
 |---|---|---|
+| GET | /api/health | Health check |
 | GET | /api/tasks | List tasks without PDF bytes |
 | GET | /api/tasks/:id | Retrieve one task |
 | POST | /api/tasks | Create (multipart title, description, deadline, optional file) |
@@ -48,7 +101,9 @@ Date input: YYYY-MM-DD. Responses contain id, title, description, deadline, crea
 
 ## Verification
 
-Six unit tests cover deadline inclusivity, failed and achieved states, late completion, invalid dates and required fields. These passed in the development environment. npm registry DNS access and MongoDB runtime were unavailable there, so dependency installation, browser rendering, production build and live API/database integration remain unverified. No lockfile was generated; run npm install and commit the generated package-lock.json.
+Six unit tests cover deadline inclusivity, failed and achieved states, late completion, invalid dates and required fields. All six passed when rerun against the original source archive on December 1, 2026. The public repository contains the dependency lockfile. Local operation and deployment were reported successful by the project owner; independent live API and browser acceptance testing were not completed during the review.
+
+Run `npm test` for the unit suite and `npm run build` to verify the frontend production build. The following manual checks should be completed on the deployed application before submission.
 
 Manual acceptance checks after installing:
 1. Empty list displays No tasks found.
