@@ -1,0 +1,19 @@
+
+{
+    "name": "task-manager-api",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "node --import ./src/dns-config.js --watch src/server.js",
+        "start": "node --import ./src/dns-config.js src/server.js",
+        "test": "node --test",
+        "seed": "node --import ./src/dns-config.js src/seed.js"
+    },
+    "dependencies": {
+        "express": "^5.1.0",
+        "mongoose": "^8.19.0",
+        "multer": "^2.0.2",
+        "dotenv": "^16.6.1",
+        "cors": "^2.8.5"
+    }
+}

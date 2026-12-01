@@ -1,0 +1,23 @@
+
+{
+    "name": "task-manager-ui",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "vite --port 5173 --strictPort",
+        "build": "vite build",
+        "preview": "vite preview"
+    },
+    "dependencies": {
+        "react": "^19.1.1",
+        "react-dom": "^19.1.1",
+        "@mui/material": "^7.3.2",
+        "@mui/icons-material": "^7.3.2",
+        "@emotion/react": "^11.14.0",
+        "@emotion/styled": "^11.14.1"
+    },
+    "devDependencies": {
+        "vite": "^6.3.6",
+        "@vitejs/plugin-react": "^4.7.0"
+    }
+}

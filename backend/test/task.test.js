@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {parseDeadline,progress,taskFields} from '../src/utils/task.js';
+const deadline=parseDeadline('2024-08-19');
+const todo={deadline,status:'TODO'};
+const done={deadline,status:'DONE',completedAt:new Date('2024-08-18T12:00:00Z')};
+test('deadline remains inclusive through end of UTC day',()=>{assert.equal(progress(todo,new Date('2024-08-19T23:59:59.999Z')),'In Progress');assert.equal(progress(done,new Date('2024-08-19T12:00:00Z')),'In Progress');});
+test('overdue TODO fails',()=>assert.equal(progress(todo,new Date('2024-08-20')),'Failed'));
+test('timely DONE achieves after deadline',()=>assert.equal(progress(done,new Date('2024-08-20')),'Achieved'));
+test('late DONE does not achieve',()=>assert.equal(progress({...done,completedAt:new Date('2024-08-20')},new Date('2024-08-21')),'Failed'));
+test('invalid dates rejected',()=>{assert.throws(()=>parseDeadline('2024-02-30'));assert.throws(()=>parseDeadline('2024-8-9'));});
+test('required fields validated and trimmed',()=>{assert.throws(()=>taskFields({title:' ',description:'x',deadline:'2024-08-19'}));assert.equal(taskFields({title:' x ',description:' y ',deadline:'2024-08-19'}).title,'x');});
